@@ -22,12 +22,25 @@ object PdfScheduleExporter {
     private val idLocale = Locale.forLanguageTag("id")
     private val dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy", idLocale)
     private val dayFormatter = DateTimeFormatter.ofPattern("EEEE", idLocale)
+    private val monthFormatter = DateTimeFormatter.ofPattern("MMMM", idLocale)
+
+    fun buildExportFileName(employeeName: String, startDate: LocalDate): String {
+        val cleanName = employeeName.trim()
+            .ifBlank { WATERMARK_OWNER }
+            .replace(Regex("[^a-zA-Z0-9 _-]"), "")
+            .replace(Regex("\\s+"), "_")
+        val monthName = startDate.format(monthFormatter)
+            .replaceFirstChar { it.uppercase() }
+        val year = startDate.year
+        return "jadwal-$cleanName-$monthName-$year.pdf"
+    }
 
     fun createPdfDocument(
         schedule: CustomRotationSchedule,
         templates: List<ShiftTemplate>,
         startDate: LocalDate,
-        endDate: LocalDate
+        endDate: LocalDate,
+        employeeName: String = ""
     ): PdfDocument {
         val pdfDocument = PdfDocument()
         val pageWidth = 595
@@ -35,6 +48,7 @@ object PdfScheduleExporter {
         val margin = 36f
         val rowHeight = 24f
 
+        val greenPrimary = Color.rgb(27, 94, 32)
         val titlePaint = Paint().apply {
             color = Color.BLACK
             textSize = 16f
@@ -45,12 +59,12 @@ object PdfScheduleExporter {
             textSize = 11f
         }
         val ownerHeaderPaint = Paint().apply {
-            color = Color.rgb(33, 97, 140)
+            color = greenPrimary
             textSize = 10f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val headerBgPaint = Paint().apply {
-            color = Color.rgb(33, 97, 140)
+            color = greenPrimary
             style = Paint.Style.FILL
         }
         val headerTextPaint = Paint().apply {
@@ -63,7 +77,7 @@ object PdfScheduleExporter {
             textSize = 10f
         }
         val offRowPaint = Paint().apply {
-            color = Color.rgb(242, 244, 244)
+            color = Color.rgb(241, 248, 242)
             style = Paint.Style.FILL
         }
         val borderPaint = Paint().apply {
@@ -72,7 +86,7 @@ object PdfScheduleExporter {
             strokeWidth = 0.8f
         }
         val watermarkDiagonalPaint = Paint().apply {
-            color = Color.argb(26, 33, 97, 140)
+            color = Color.argb(24, 27, 94, 32)
             textSize = 38f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
@@ -90,6 +104,7 @@ object PdfScheduleExporter {
         val totalDays = ChronoUnit.DAYS.between(startDate, endDate).coerceAtLeast(0).toInt()
         var currentIndex = 0
         var pageNumber = 1
+        val displayEmployee = employeeName.trim().ifBlank { WATERMARK_OWNER }
 
         while (currentIndex <= totalDays) {
             val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
@@ -97,7 +112,7 @@ object PdfScheduleExporter {
             val canvas: Canvas = page.canvas
 
             var y = margin + 12f
-            canvas.drawText("JADWAL KERJA SHIFT", margin, y, titlePaint)
+            canvas.drawText("JADWAL KERJA SHIFT - ${displayEmployee.uppercase()}", margin, y, titlePaint)
             y += 16f
             canvas.drawText(
                 "Pola: ${schedule.scheduleName} | Periode: ${startDate.format(dateFormatter)} s/d ${endDate.format(dateFormatter)}",
@@ -187,9 +202,10 @@ object PdfScheduleExporter {
         schedule: CustomRotationSchedule,
         templates: List<ShiftTemplate>,
         startDate: LocalDate,
-        endDate: LocalDate
+        endDate: LocalDate,
+        employeeName: String = ""
     ): Boolean {
-        val doc = createPdfDocument(schedule, templates, startDate, endDate)
+        val doc = createPdfDocument(schedule, templates, startDate, endDate, employeeName)
         return try {
             context.contentResolver.openOutputStream(targetUri)?.use { out ->
                 doc.writeTo(out)
@@ -207,13 +223,14 @@ object PdfScheduleExporter {
         schedule: CustomRotationSchedule,
         templates: List<ShiftTemplate>,
         startDate: LocalDate,
-        endDate: LocalDate
+        endDate: LocalDate,
+        employeeName: String = ""
     ) {
         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val fileName = "Jadwal_Shift_Uju_Ary_${startDate}_sd_${endDate}.pdf"
+        val fileName = buildExportFileName(employeeName, startDate)
         val outFile = File(exportDir, fileName)
 
-        val doc = createPdfDocument(schedule, templates, startDate, endDate)
+        val doc = createPdfDocument(schedule, templates, startDate, endDate, employeeName)
         try {
             FileOutputStream(outFile).use { out -> doc.writeTo(out) }
         } finally {
@@ -224,7 +241,7 @@ object PdfScheduleExporter {
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "Jadwal Kerja Shift - $WATERMARK_OWNER")
+            putExtra(Intent.EXTRA_SUBJECT, "Jadwal Kerja Shift - ${employeeName.ifBlank { WATERMARK_OWNER }}")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(shareIntent, "Bagikan Jadwal PDF"))
