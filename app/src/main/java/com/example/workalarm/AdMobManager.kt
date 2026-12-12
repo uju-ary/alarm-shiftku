@@ -3,6 +3,7 @@ package com.example.workalarm
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.util.Log
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -12,12 +13,15 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 
 object AdMobManager {
+    private const val TAG = "AdMobManager"
     private const val INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-8038560511623382/1125174438"
     private const val MIN_INTERVAL_MS = 45_000L // Jeda minimal 45 detik agar patuh kebijakan AdMob
 
     private var interstitialAd: InterstitialAd? = null
     private var isLoading = false
     private var lastShownTimeMs = 0L
+    var lastLoadStatus: String = "Menunggu inisialisasi..."
+        private set
 
     fun initialize(context: Context) {
         val appContext = context.applicationContext
@@ -30,7 +34,9 @@ object AdMobManager {
         if (isLoading || interstitialAd != null) return
         val appContext = context.applicationContext
         isLoading = true
+        lastLoadStatus = "Memuat iklan dari server AdMob..."
         val adRequest = AdRequest.Builder().build()
+
         InterstitialAd.load(
             appContext,
             INTERSTITIAL_AD_UNIT_ID,
@@ -39,11 +45,15 @@ object AdMobManager {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     interstitialAd = ad
                     isLoading = false
+                    lastLoadStatus = "Iklan siap tampil"
+                    Log.d(TAG, "Interstitial loaded")
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     interstitialAd = null
                     isLoading = false
+                    lastLoadStatus = "Belum terisi (Kode ${error.code}): ${error.message}"
+                    Log.w(TAG, "Interstitial failed: ${error.code} - ${error.message}")
                 }
             }
         )
@@ -69,6 +79,7 @@ object AdMobManager {
             }
 
             override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                lastLoadStatus = "Gagal tampil (Kode ${adError.code}): ${adError.message}"
                 preloadInterstitial(activity)
                 onProceed()
             }

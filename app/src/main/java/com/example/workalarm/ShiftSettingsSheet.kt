@@ -520,6 +520,7 @@ fun ShiftSettingsDialog(
                     }
                 }
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    Text("Status Iklan: ${AdMobManager.lastLoadStatus}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("Jika ada masalah hubungi", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                     Text("Silakan hubungi pengembang jika menemukan kendala atau saran fitur:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     fun openContactUrl(url: String) {
