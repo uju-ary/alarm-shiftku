@@ -580,8 +580,10 @@ fun CheckAndEditMonthlyScheduleScreen(
                         isConfirmedForAlarm = true,
                         updatedAtMillis = System.currentTimeMillis()
                     )
-                    onActivateScheduleForAlarm(confirmed)
-                    Toast.makeText(context, "Jadwal dikonfirmasi & alarm otomatis diset!", Toast.LENGTH_SHORT).show()
+                    AdMobManager.showInterstitialThen(context) {
+                        onActivateScheduleForAlarm(confirmed)
+                        Toast.makeText(context, "Jadwal dikonfirmasi & alarm otomatis diset!", Toast.LENGTH_SHORT).show()
+                    }
                 },
                 enabled = isReadyForAlarm,
                 colors = ButtonDefaults.buttonColors(

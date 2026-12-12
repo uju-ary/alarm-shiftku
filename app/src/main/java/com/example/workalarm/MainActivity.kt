@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         PDFBoxResourceLoader.init(applicationContext)
+        AdMobManager.initialize(this)
         requestSystemPermissions()
 
         val scheduler = WorkAlarmScheduler(this)
@@ -191,12 +192,12 @@ class MainActivity : ComponentActivity() {
                                     }
 
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        FilledTonalButton(onClick = { showImportPdfDialog = true }) {
+                                        FilledTonalButton(onClick = { AdMobManager.showInterstitialThen(this@MainActivity) { showImportPdfDialog = true } }) {
                                             Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(4.dp))
                                             Text("Import PDF")
                                         }
-                                        OutlinedButton(onClick = { showSettingsDialog = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                                        OutlinedButton(onClick = { AdMobManager.showInterstitialThen(this@MainActivity) { showSettingsDialog = true } }, contentPadding = PaddingValues(horizontal = 10.dp)) {
                                             Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                                         }
                                     }
@@ -206,7 +207,7 @@ class MainActivity : ComponentActivity() {
                                 TabRow(selectedTabIndex = selectedTab) {
                                     Tab(
                                         selected = selectedTab == 0,
-                                        onClick = { selectedTab = 0 },
+                                        onClick = { AdMobManager.showInterstitialThen(this@MainActivity) { selectedTab = 0 } },
                                         text = { Text("Pola Siklus") },
                                         icon = { Icon(Icons.Default.Loop, contentDescription = null, modifier = Modifier.size(18.dp)) }
                                     )
@@ -244,7 +245,7 @@ class MainActivity : ComponentActivity() {
                                 isUsingMonthlyAlarm = activeSource == ActiveScheduleSource.MONTHLY_PDF,
                                 codeRules = codeRules,
                                 onSelectPeriod = { selectedCheckPeriodKey = it },
-                                onOpenImportPdf = { showImportPdfDialog = true },
+                                onOpenImportPdf = { AdMobManager.showInterstitialThen(this@MainActivity) { showImportPdfDialog = true } },
                                 onOpenCodeSettings = { showCodeRulesDialog = true },
                                 onSaveEditedRecord = { editedRecord ->
                                     ScheduleStorage.saveMonthlyRecord(this@MainActivity, editedRecord)

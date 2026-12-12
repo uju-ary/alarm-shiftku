@@ -1,4 +1,5 @@
 package com.example.workalarm
+import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,6 +44,7 @@ fun CustomRotationBuilderScreen(
         )
     }
 
+    val context = LocalContext.current
     Scaffold(
         topBar = {
             TopAppBar(
@@ -57,7 +59,7 @@ fun CustomRotationBuilderScreen(
                     }
                 },
                 actions = {
-                    Button(onClick = { onSaveSchedule(previewSchedule) }, modifier = Modifier.padding(end = 12.dp)) {
+                    Button(onClick = { AdMobManager.showInterstitialThen(context) { onSaveSchedule(previewSchedule) } }, modifier = Modifier.padding(end = 12.dp)) {
                         Text("Simpan & Pakai")
                     }
                 }
