@@ -1,4 +1,11 @@
 package com.example.workalarm
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Send
 
 import android.app.Activity
 import android.content.Intent
@@ -515,6 +522,33 @@ fun ShiftSettingsDialog(
                         Text("Bagikan")
                     }
                 }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    Text("Jika ada masalah hubungi", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                    Text("Silakan hubungi pengembang jika menemukan kendala atau saran fitur:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    fun openContactUrl(url: String) {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                            .onFailure { Toast.makeText(context, "Tidak dapat membuka tautan", Toast.LENGTH_SHORT).show() }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilledTonalButton(onClick = { openContactUrl("https://wa.me/6282211500083") }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Chat, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("WhatsApp (0822-1150-0083)")
+                        }
+                        FilledTonalButton(onClick = { openContactUrl("https://t.me/UjuAry") }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Send, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Telegram (@UjuAry)")
+                        }
+                        OutlinedButton(onClick = {
+                            val ok = runCatching {
+                                val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:mtsl8ary@gmail.com")).apply { putExtra(Intent.EXTRA_SUBJECT, "Kendala Aplikasi Alarm Shift") }
+                                context.startActivity(Intent.createChooser(i, "Kirim Email"))
+                            }.isSuccess
+                            if (!ok) Toast.makeText(context, "Aplikasi Email tidak ditemukan", Toast.LENGTH_SHORT).show()
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Email, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Email (mtsl8ary@gmail.com)")
+                        }
+                        OutlinedButton(onClick = { openContactUrl("https://github.com/uju-ary") }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Code, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("GitHub (uju-ary)")
+                        }
+                    }
             }
         },
         confirmButton = {

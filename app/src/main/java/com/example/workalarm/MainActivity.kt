@@ -196,9 +196,6 @@ class MainActivity : ComponentActivity() {
                                             Spacer(Modifier.width(4.dp))
                                             Text("Import PDF")
                                         }
-                                        OutlinedButton(onClick = { showHelpDialog = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                                            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "Bantuan", modifier = Modifier.size(18.dp))
-                                        }
                                         OutlinedButton(onClick = { showSettingsDialog = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
                                             Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                                         }
@@ -365,41 +362,6 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                if (showHelpDialog) {
-                    fun openContact(url: String, msg: String) {
-                        val ok = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }.isSuccess
-                        if (!ok) Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
-                    }
-                    AlertDialog(
-                        onDismissRequest = { showHelpDialog = false },
-                        icon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null) },
-                        title = { Text("Jika ada masalah hubungi", fontWeight = FontWeight.Bold) },
-                        text = {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Hubungi langsung melalui salah satu kontak berikut:", style = MaterialTheme.typography.bodySmall)
-                                FilledTonalButton(onClick = { openContact("https://wa.me/6282211500083", "WhatsApp tidak terpasang") }, modifier = Modifier.fillMaxWidth()) {
-                                    Icon(Icons.Default.Chat, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("WhatsApp (0822-1150-0083)")
-                                }
-                                FilledTonalButton(onClick = { openContact("https://t.me/UjuAry", "Telegram tidak terpasang") }, modifier = Modifier.fillMaxWidth()) {
-                                    Icon(Icons.Default.Send, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Telegram (@UjuAry)")
-                                }
-                                OutlinedButton(onClick = {
-                                    val ok = runCatching {
-                                        val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:mtsl8ary@gmail.com")).apply { putExtra(Intent.EXTRA_SUBJECT, "Bantuan Aplikasi Alarm Shift") }
-                                        startActivity(Intent.createChooser(i, "Kirim Email"))
-                                    }.isSuccess
-                                    if (!ok) Toast.makeText(this@MainActivity, "Aplikasi Email tidak ditemukan", Toast.LENGTH_SHORT).show()
-                                }, modifier = Modifier.fillMaxWidth()) {
-                                    Icon(Icons.Default.Email, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Email (mtsl8ary@gmail.com)")
-                                }
-                                OutlinedButton(onClick = { openContact("https://github.com/uju-ary", "Tidak dapat membuka GitHub") }, modifier = Modifier.fillMaxWidth()) {
-                                    Icon(Icons.Default.Code, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("GitHub (uju-ary)")
-                                }
-                            }
-                        },
-                        confirmButton = { TextButton(onClick = { showHelpDialog = false }) { Text("Tutup") } }
-                    )
-                }
                 // Dialog Pengaturan Umum
                 if (showSettingsDialog) {
                     ShiftSettingsDialog(
