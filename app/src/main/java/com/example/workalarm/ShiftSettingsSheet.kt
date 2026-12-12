@@ -8,11 +8,8 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Send
 
 import android.app.Activity
-import android.content.Intent
 import android.media.Ringtone
 import android.media.RingtoneManager
-import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
