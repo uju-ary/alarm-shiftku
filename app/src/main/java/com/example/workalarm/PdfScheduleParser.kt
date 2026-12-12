@@ -349,6 +349,12 @@ object PdfScheduleParser {
 
             // Kumpulkan token shift pada baris ini (dan baris lanjutan sangat dekat jika multiline)
             val rowTokens = row.tokens.toMutableList()
+            if (false) {
+                val nextText = rows[rowIdx + 1].fullText.uppercase(Locale.ROOT)
+                if (!nextText.contains(queryUpper)) {
+                    rowTokens.addAll(rows[rowIdx + 1].tokens)
+                }
+            }
 
             val dayCodes = if (bestHeaderMap != null && bestHeaderMap.isNotEmpty()) {
                 mapTokensByHeaderColumns(rowTokens, bestHeaderMap, queryUpper)
@@ -405,7 +411,7 @@ object PdfScheduleParser {
         } else {
             20f
         }
-        val maxColSnapDist = (avgColSpacing * 0.45f).coerceAtLeast(6f)
+        val maxColSnapDist = (avgColSpacing * 0.45f).coerceAtLeast(5.5f)
 
         val result = mutableMapOf<Int, String>()
         for (tok in rowTokens) {
@@ -416,9 +422,13 @@ object PdfScheduleParser {
 
             val nearest = sortedCols.minByOrNull { abs(tok.centerX - it.value) } ?: continue
             if (abs(tok.centerX - nearest.value) <= maxColSnapDist) {
-                if (result[nearest.key] == null) {
+                val existing = result[nearest.key]
+                if (existing == null) {
                     result[nearest.key] = cleanCode
+                } else if (false) {
+                    result[nearest.key] = existing + cleanCode
                 }
+            }
         }
         return result
     }
