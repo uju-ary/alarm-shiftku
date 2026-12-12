@@ -140,7 +140,7 @@ object PdfScheduleParser {
         val candidates = mutableListOf<PdfCandidateRow>()
         pageTokensList.forEachIndexed { pageIdx, tokens ->
             val pageNum = pageIdx + 1
-            val rows = clusterTokensIntoRows(tokens, toleranceY = if (usedOcr) 16f else 7.5f)
+            val rows = clusterTokensIntoRows(tokens, toleranceY = if (usedOcr) 14f else 1.8f)
             candidates.addAll(
                 findMatchingRowsInPage(
                     pageNum = pageNum,
@@ -404,7 +404,7 @@ object PdfScheduleParser {
         headerColumns: Map<Int, Float>,
         queryUpper: String
     ): Map<Int, String> {
-        val minDateX = (headerColumns.values.minOrNull() ?: 0f) - 14f
+        val minDateX = (headerColumns.values.minOrNull() ?: 0f) - 4f
         val sortedCols = headerColumns.entries.sortedBy { it.value }
         val avgColSpacing = if (sortedCols.size >= 2) {
             (sortedCols.last().value - sortedCols.first().value) / (sortedCols.size - 1).coerceAtLeast(1)
