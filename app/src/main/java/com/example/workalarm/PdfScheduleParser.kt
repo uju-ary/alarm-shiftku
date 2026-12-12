@@ -349,3 +349,204 @@ object PdfScheduleParser {
 
             // Kumpulkan token shift pada baris ini (dan baris lanjutan sangat dekat jika multiline)
             val rowTokens = row.tokens.toMutableList()
+
+            val dayCodes = if (bestHeaderMap != null && bestHeaderMap.isNotEmpty()) {
+                mapTokensByHeaderColumns(rowTokens, bestHeaderMap, queryUpper)
+            } else {
+                mapTokensSequentially(rowTokens, queryUpper, daysInMonth)
+            }
+
+            if (dayCodes.isNotEmpty()) {
+                val nameSummary = rowTokens
+                    .filter { tok ->
+                        val u = tok.text.uppercase(Locale.ROOT)
+                        u.length >= 2 && u.any { it.isLetter() } && !isLikelyShiftCode(u)
+                    }
+                    .take(5)
+                    .joinToString(" ") { it.text }
+                    .ifBlank { queryUpper }
+
+                found.add(
+                    PdfCandidateRow(
+                        id = "p${pageNum}_r${rowIdx}_${dayCodes.size}",
+                        pageNumber = pageNum,
+                        matchedNameLine = nameSummary,
+                        sectionContext = sectionLabel,
+                        dayCodes = dayCodes,
+                        isFromOcr = isFromOcr
+                    )
+                )
+            }
+        }
+        return found
+    }
+
+    private fun extractDateHeaderColumns(row: TableRowCluster, daysInMonth: Int): Map<Int, Float> {
+        val dateCols = mutableMapOf<Int, Float>()
+        for (tok in row.tokens) {
+            val clean = tok.text.trim().removeSuffix(".")
+            val num = clean.toIntOrNull()
+            if (num != null && num in 1..daysInMonth && !dateCols.containsKey(num)) {
+                dateCols[num] = tok.centerX
+            }
+        }
+        return dateCols
+    }
+
+    private fun mapTokensByHeaderColumns(
+        rowTokens: List<WordToken>,
+        headerColumns: Map<Int, Float>,
+        queryUpper: String
+    ): Map<Int, String> {
+        val minDateX = (headerColumns.values.minOrNull() ?: 0f) - 14f
+        val sortedCols = headerColumns.entries.sortedBy { it.value }
+        val avgColSpacing = if (sortedCols.size >= 2) {
+            (sortedCols.last().value - sortedCols.first().value) / (sortedCols.size - 1).coerceAtLeast(1)
+        } else {
+            20f
+        }
+        val maxColSnapDist = (avgColSpacing * 0.45f).coerceAtLeast(6f)
+
+        val result = mutableMapOf<Int, String>()
+        for (tok in rowTokens) {
+            if (tok.centerX < minDateX) continue
+            val cleanCode = normalizeShiftToken(tok.text)
+            if (cleanCode.isBlank()) continue
+            if (queryUpper.contains(cleanCode) && cleanCode.length >= 4) continue
+
+            val nearest = sortedCols.minByOrNull { abs(tok.centerX - it.value) } ?: continue
+            if (abs(tok.centerX - nearest.value) <= maxColSnapDist) {
+                if (result[nearest.key] == null) {
+                    result[nearest.key] = cleanCode
+                }
+        }
+        return result
+    }
+
+    private fun mapTokensSequentially(
+        rowTokens: List<WordToken>,
+        queryUpper: String,
+        daysInMonth: Int
+    ): Map<Int, String> {
+        val sorted = rowTokens.sortedBy { it.x }
+        val queryIdx = sorted.indexOfLast { it.text.uppercase(Locale.ROOT).contains(queryUpper.substringBefore(" ")) }
+        val startIdx = if (queryIdx >= 0) queryIdx + 1 else 0
+        val result = mutableMapOf<Int, String>()
+        var day = 1
+        for (i in startIdx until sorted.size) {
+            if (day > daysInMonth) break
+            val code = normalizeShiftToken(sorted[i].text)
+            if (code.isNotBlank()) {
+                result[day++] = code
+            }
+        }
+        return result
+    }
+
+    private fun normalizeShiftToken(raw: String): String {
+        return raw.trim()
+            .uppercase(Locale.ROOT)
+            .replace("|", "")
+            .replace("[", "")
+            .replace("]", "")
+            .replace("(", "")
+            .replace(")", "")
+            .replace(",", "")
+            .trim()
+    }
+
+    private fun isLikelyShiftCode(tokenUpper: String): Boolean {
+        if (tokenUpper in setOf("I", "II", "III", "1", "2", "3", "O", "OFF", "LIBUR", "PAGI", "SIANG", "MALAM", "N1")) {
+            return true
+        }
+        return Regex("^(MS|LS)\\d{1,2}$").matches(tokenUpper)
+    }
+
+    /**
+     * Mengubah hasil pilihan kandidat menjadi MonthlyScheduleRecord dengan validasi kode shift dinamis.
+     */
+    fun buildMonthlyScheduleRecord(
+        fileName: String,
+        year: Int,
+        month: Int,
+        candidate: PdfCandidateRow,
+        codeRules: List<ShiftCodeRule>
+    ): MonthlyScheduleRecord {
+        val ym = YearMonth.of(year, month)
+        val ruleMap = codeRules.associateBy { it.normalizedCode }
+        val entries = mutableListOf<DailyShiftEntry>()
+
+        for (day in 1..ym.lengthOfMonth()) {
+            val date = LocalDate.of(year, month, day)
+            val rawCode = candidate.dayCodes[day]?.trim()?.uppercase(Locale.ROOT).orEmpty()
+            val matchedRule = if (rawCode.isNotBlank()) ruleMap[rawCode] else null
+
+            if (matchedRule != null) {
+                entries.add(
+                    DailyShiftEntry(
+                        date = date,
+                        shiftCode = matchedRule.normalizedCode,
+                        isOff = matchedRule.isOff,
+                        startHour = matchedRule.startHour,
+                        startMinute = matchedRule.startMinute,
+                        endHour = matchedRule.endHour,
+                        endMinute = matchedRule.endMinute,
+                        isUnknownCode = false,
+                        colorHex = matchedRule.colorHex
+                    )
+                )
+            } else {
+                // Kode kosong atau belum dikenal: tandai sebagai unknown agar user mengonfigurasi/mengedit sebelum aktif
+                entries.add(
+                    DailyShiftEntry(
+                        date = date,
+                        shiftCode = rawCode.ifBlank { "?" },
+                        isOff = false,
+                        startHour = 6,
+                        startMinute = 0,
+                        endHour = 14,
+                        endMinute = 0,
+                        isUnknownCode = true,
+                        colorHex = 0xFFC62828
+                    )
+                )
+            }
+        }
+
+        return MonthlyScheduleRecord(
+            year = year,
+            month = month,
+            sourceFileName = fileName,
+            originalEntries = entries,
+            currentEntries = entries,
+            isConfirmedForAlarm = false
+        )
+    }
+
+    /**
+     * Menyegarkan pemetaan kode shift jika pengguna baru saja menambah/mengubah kode di Pengaturan Kode Shift.
+     */
+    fun reapplyRulesToEntries(
+        entries: List<DailyShiftEntry>,
+        codeRules: List<ShiftCodeRule>
+    ): List<DailyShiftEntry> {
+        val ruleMap = codeRules.associateBy { it.normalizedCode }
+        return entries.map { entry ->
+            val rule = ruleMap[entry.shiftCode.trim().uppercase(Locale.ROOT)]
+            if (rule != null) {
+                entry.copy(
+                    shiftCode = rule.normalizedCode,
+                    isOff = rule.isOff,
+                    startHour = rule.startHour,
+                    startMinute = rule.startMinute,
+                    endHour = rule.endHour,
+                    endMinute = rule.endMinute,
+                    isUnknownCode = false,
+                    colorHex = rule.colorHex
+                )
+            } else {
+                entry.copy(isUnknownCode = true, colorHex = 0xFFC62828)
+            }
+        }
+    }
+}
