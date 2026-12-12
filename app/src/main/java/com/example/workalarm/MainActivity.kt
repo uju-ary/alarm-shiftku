@@ -310,7 +310,7 @@ class MainActivity : ComponentActivity() {
                         schedule = currentSchedule,
                         templates = templates,
                         settings = notifSettings,
-                        onOpenCodeSettings = {
+                        onOpenCodeRules = {
                             showSettingsDialog = false
                             showCodeRulesDialog = true
                         },
