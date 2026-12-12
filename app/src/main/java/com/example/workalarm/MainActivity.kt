@@ -1,4 +1,5 @@
     }
+        }
     private fun requestSystemPermissions() {
 package com.example.workalarm
 
@@ -53,7 +54,6 @@ class MainActivity : ComponentActivity() {
         val engine = RotationAlarmEngine(scheduler)
 
         val prefs = getSharedPreferences("work_alarm_ui_prefs", MODE_PRIVATE)
-        setContent {
         setContent {
             var themeMode by remember { mutableStateOf(prefs.getString("theme_mode", "LIGHT") ?: "LIGHT") }
             var savedExportName by remember { mutableStateOf(prefs.getString("export_employee_name", "") ?: "") }
@@ -448,6 +448,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+        }
     private fun requestSystemPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
