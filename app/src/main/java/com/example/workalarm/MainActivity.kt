@@ -1,5 +1,4 @@
     }
-        }
     private fun requestSystemPermissions() {
 package com.example.workalarm
 
@@ -448,7 +447,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-        }
     private fun requestSystemPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
