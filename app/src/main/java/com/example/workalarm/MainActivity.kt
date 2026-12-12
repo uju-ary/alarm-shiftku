@@ -274,7 +274,7 @@ class MainActivity : ComponentActivity() {
                                 Toast.LENGTH_LONG
                             ).show()
                         },
-                        onOpenCodeRules = { showCodeRulesDialog = true }
+                        onOpenCodeSettings = { showCodeRulesDialog = true }
                     )
                 }
 
@@ -310,7 +310,7 @@ class MainActivity : ComponentActivity() {
                         schedule = currentSchedule,
                         templates = templates,
                         settings = notifSettings,
-                        onOpenCodeRules = {
+                        onOpenCodeSettings = {
                             showSettingsDialog = false
                             showCodeRulesDialog = true
                         },
