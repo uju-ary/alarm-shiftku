@@ -637,7 +637,7 @@ fun CheckAndEditMonthlyScheduleScreen(
                 }
                 if (!isEditMode) {
                     // Jika user mengetuk langsung dari mode cek jadwal, langsung simpan perubahan
-                    val savedRec = currentRecord.copy(
+                    val savedRec = currentRecord!!.copy(
                         currentEntries = draftEntries,
                         updatedAtMillis = System.currentTimeMillis()
                     )
@@ -657,9 +657,9 @@ fun CheckAndEditMonthlyScheduleScreen(
             text = { Text("Semua perubahan edit pada bulan ini akan dikembalikan ke data asli hasil impor PDF.") },
             confirmButton = {
                 Button(onClick = {
-                    draftEntries = currentRecord.originalEntries
-                    val restored = currentRecord.copy(
-                        currentEntries = currentRecord.originalEntries,
+                    draftEntries = currentRecord!!.originalEntries
+                    val restored = currentRecord!!.copy(
+                        currentEntries = currentRecord!!.originalEntries,
                         updatedAtMillis = System.currentTimeMillis()
                     )
                     onSaveEditedRecord(restored)

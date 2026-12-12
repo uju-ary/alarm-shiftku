@@ -131,8 +131,7 @@ object PdfScheduleParser {
         }
 
         val (detectedYear, detectedMonth) = detectPeriod(
-            "$fileName
-${allTextBuilder}",
+            "$fileName\n${allTextBuilder}",
             fallbackYear,
             fallbackMonth
         )
@@ -298,7 +297,7 @@ ${allTextBuilder}",
                 break
             }
         }
-        val yearMatch = Regex("\b(20\d{2})\b").find(upper)
+        val yearMatch = Regex("\b(20\\d{2})\b").find(upper)
         val foundYear = yearMatch?.groupValues?.get(1)?.toIntOrNull()
         return (foundYear ?: fallbackYear) to (foundMonth ?: fallbackMonth)
     }
@@ -311,7 +310,7 @@ ${allTextBuilder}",
         isFromOcr: Boolean
     ): List<PdfCandidateRow> {
         val found = mutableListOf<PdfCandidateRow>()
-        val queryWords = queryUpper.split(Regex("\s+")).filter { it.isNotBlank() }
+        val queryWords = queryUpper.split(Regex("\\s+")).filter { it.isNotBlank() }
 
         for (rowIdx in rows.indices) {
             val row = rows[rowIdx]
@@ -470,7 +469,7 @@ ${allTextBuilder}",
         if (tokenUpper in setOf("I", "II", "III", "1", "2", "3", "O", "OFF", "LIBUR", "PAGI", "SIANG", "MALAM", "N1")) {
             return true
         }
-        return Regex("^(MS|LS)\d{1,2}$").matches(tokenUpper)
+        return Regex("^(MS|LS)\\d{1,2}$").matches(tokenUpper)
     }
 
     /**
