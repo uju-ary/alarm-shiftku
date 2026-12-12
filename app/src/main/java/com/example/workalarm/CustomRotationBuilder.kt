@@ -79,7 +79,7 @@ fun CustomRotationBuilderScreen(
             Text("Pratinjau 7 Hari ke Depan:", style = MaterialTheme.typography.labelLarge)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(7) { offset ->
-                    val date = startDate.plusDays(offset.toLong())
+                    val date = LocalDate.now().plusDays(offset.toLong())
                     val step = previewSchedule.getStepForDate(date, templates)
                     val isWork = step?.type == DayType.WORK
                     Card(

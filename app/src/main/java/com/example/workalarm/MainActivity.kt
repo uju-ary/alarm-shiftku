@@ -213,10 +213,30 @@ class MainActivity : ComponentActivity() {
                                     val updatedMap = ScheduleStorage.loadAllMonthlyRecords(this@MainActivity)
                                     monthlyRecords = updatedMap
                                     if (activeSource == ActiveScheduleSource.MONTHLY_PDF && activeMonthlyPeriodKey == editedRecord.periodKey) {
+                                        val syncedSteps = editedRecord.currentEntries.sortedBy { it.date }.map { it.toCycleStep(notifSettings) }
+                                        if (syncedSteps.isNotEmpty()) {
+                                            val syncedSchedule = currentSchedule.copy(
+                                                scheduleName = "Jadwal PDF (${editedRecord.periodKey})",
+                                                startDate = editedRecord.currentEntries.minOf { it.date },
+                                                steps = syncedSteps
+                                            )
+                                            currentSchedule = syncedSchedule
+                                            ScheduleStorage.saveSchedule(this@MainActivity, syncedSchedule)
+                                        }
                                         engine.syncAllSchedules(currentSchedule, templates, notifSettings, ActiveScheduleSource.MONTHLY_PDF, updatedMap)
                                     }
                                 },
                                 onActivateScheduleForAlarm = { confirmedRecord ->
+                                    val syncedSteps = confirmedRecord.currentEntries.sortedBy { it.date }.map { it.toCycleStep(notifSettings) }
+                                    if (syncedSteps.isNotEmpty()) {
+                                        val syncedSchedule = currentSchedule.copy(
+                                            scheduleName = "Jadwal PDF (${confirmedRecord.periodKey})",
+                                            startDate = confirmedRecord.currentEntries.minOf { it.date },
+                                            steps = syncedSteps
+                                        )
+                                        currentSchedule = syncedSchedule
+                                        ScheduleStorage.saveSchedule(this@MainActivity, syncedSchedule)
+                                    }
                                     ScheduleStorage.saveMonthlyRecord(this@MainActivity, confirmedRecord)
                                     val updatedMap = ScheduleStorage.loadAllMonthlyRecords(this@MainActivity)
                                     monthlyRecords = updatedMap
