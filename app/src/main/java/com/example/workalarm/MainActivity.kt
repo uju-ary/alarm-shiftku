@@ -420,24 +420,25 @@ class MainActivity : ComponentActivity() {
                             notifSettings = updatedSettings
                             ScheduleStorage.saveTemplates(this@MainActivity, updatedTemplates)
                             ScheduleStorage.saveSettings(this@MainActivity, updatedSettings)
-                            if (applyRepeatAll) {
-                                val updatedSteps = currentSchedule.steps.map { step ->
-                                    if (step.type == DayType.WORK) {
-                                        step.copy(
-                                            preWakeRepeatCount = updatedSettings.defaultPreWakeRepeatCount,
-                                            preWakeIntervalMinutes = updatedSettings.defaultPreWakeIntervalMinutes
-                                        )
-                                    } else step
+                            val syncedSteps = currentSchedule.steps.map { step ->
+                                val resolved = step.resolveWithTemplates(updatedTemplates)
+                                if (applyRepeatAll && resolved.type == DayType.WORK) {
+                                    resolved.copy(
+                                        remindMinutesBefore = updatedSettings.defaultRemindBeforeMinutes,
+                                        repeatIntervalMinutes = updatedSettings.defaultRepeatIntervalMinutes,
+                                        repeatMaxCount = updatedSettings.defaultRepeatMaxCount,
+                                        stopBeforeMinutes = updatedSettings.defaultStopBeforeMinutes
+                                    )
+                                } else {
+                                    resolved
                                 }
-                                val updatedSched = currentSchedule.copy(steps = updatedSteps)
-                                currentSchedule = updatedSched
-                                ScheduleStorage.saveSchedule(this@MainActivity, updatedSched)
-                                engine.syncAllSchedules(updatedSched, updatedTemplates, updatedSettings, activeSource, monthlyRecords)
-                            } else {
-                                engine.syncAllSchedules(currentSchedule, updatedTemplates, updatedSettings, activeSource, monthlyRecords)
                             }
+                            val syncedSchedule = currentSchedule.copy(steps = syncedSteps)
+                            currentSchedule = syncedSchedule
+                            ScheduleStorage.saveSchedule(this@MainActivity, syncedSchedule)
+                            engine.syncAllSchedules(syncedSchedule, updatedTemplates, updatedSettings, activeSource, monthlyRecords)
                             showSettingsDialog = false
-                            Toast.makeText(this@MainActivity, "Pengaturan disimpan!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, "Pengaturan & alarm diperbarui!", Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -445,7 +446,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    }
     private fun requestSystemPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
