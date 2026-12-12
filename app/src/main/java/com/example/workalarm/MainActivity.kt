@@ -1,6 +1,3 @@
-    }
-    }
-    private fun requestSystemPermissions() {
 package com.example.workalarm
 
 import android.Manifest
@@ -462,3 +459,4 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
