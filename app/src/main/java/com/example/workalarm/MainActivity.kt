@@ -7,6 +7,12 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.net.Uri
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Send
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -44,8 +50,40 @@ class MainActivity : ComponentActivity() {
         val scheduler = WorkAlarmScheduler(this)
         val engine = RotationAlarmEngine(scheduler)
 
+        val prefs = getSharedPreferences("work_alarm_ui_prefs", MODE_PRIVATE)
         setContent {
-            MaterialTheme {
+        setContent {
+            var themeMode by remember { mutableStateOf(prefs.getString("theme_mode", "LIGHT") ?: "LIGHT") }
+            var savedExportName by remember { mutableStateOf(prefs.getString("export_employee_name", "") ?: "") }
+            val greenLight = lightColorScheme(
+                primary = Color(0xFF1B5E20), onPrimary = Color.White,
+                primaryContainer = Color(0xFFC8E6C9), onPrimaryContainer = Color(0xFF0A330E),
+                secondary = Color(0xFF2E7D32), onSecondary = Color.White,
+                secondaryContainer = Color(0xFFDCEDC8), onSecondaryContainer = Color(0xFF103814),
+                background = Color.White, onBackground = Color(0xFF111411),
+                surface = Color.White, onSurface = Color(0xFF111411),
+                surfaceVariant = Color(0xFFF1F8F2), onSurfaceVariant = Color(0xFF2E3B30),
+                surfaceContainer = Color(0xFFF2F7F3), surfaceContainerHigh = Color(0xFFE8F3EA)
+            )
+            val greenDark = darkColorScheme(
+                primary = Color(0xFF81C784), onPrimary = Color(0xFF00390F),
+                primaryContainer = Color(0xFF1B5E20), onPrimaryContainer = Color(0xFFC8E6C9),
+                secondary = Color(0xFFA5D6A7), onSecondary = Color(0xFF0B3814),
+                secondaryContainer = Color(0xFF234F28), onSecondaryContainer = Color(0xFFDCEDC8),
+                background = Color(0xFF121613), onBackground = Color(0xFFE3E8E4),
+                surface = Color(0xFF121613), onSurface = Color(0xFFE3E8E4),
+                surfaceVariant = Color(0xFF1E2620), onSurfaceVariant = Color(0xFFC0CBC2),
+                surfaceContainer = Color(0xFF1C221D), surfaceContainerHigh = Color(0xFF242C26)
+            )
+            val greenAmoled = greenDark.copy(
+                background = Color.Black, surface = Color.Black,
+                surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF070A08),
+                surfaceContainer = Color(0xFF0D120E), surfaceContainerHigh = Color(0xFF141B16),
+                surfaceVariant = Color(0xFF121813)
+            )
+            val activeScheme = when (themeMode) { "DARK" -> greenDark; "AMOLED" -> greenAmoled; else -> greenLight }
+            MaterialTheme(colorScheme = activeScheme) {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 var templates by remember {
                     mutableStateOf(ScheduleStorage.loadTemplates(this))
                 }
@@ -66,7 +104,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // Nama karyawan hanya disimpan sementara di memori sesi (tidak disimpan permanen)
-                var sessionEmployeeName by remember { mutableStateOf("") }
+                var sessionEmployeeName by remember { mutableStateOf(savedExportName) }
 
                 val defaultPeriodKey = remember {
                     val now = LocalDate.now()
@@ -82,6 +120,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 var showSettingsDialog by remember { mutableStateOf(false) }
+                var showHelpDialog by remember { mutableStateOf(false) }
                 var showImportPdfDialog by remember { mutableStateOf(false) }
                 var showCodeRulesDialog by remember { mutableStateOf(false) }
 
@@ -158,7 +197,10 @@ class MainActivity : ComponentActivity() {
                                             Spacer(Modifier.width(4.dp))
                                             Text("Import PDF")
                                         }
-                                        OutlinedButton(onClick = { showSettingsDialog = true }) {
+                                        OutlinedButton(onClick = { showHelpDialog = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                                            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "Bantuan", modifier = Modifier.size(18.dp))
+                                        }
+                                        OutlinedButton(onClick = { showSettingsDialog = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
                                             Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                                         }
                                     }
@@ -278,7 +320,7 @@ class MainActivity : ComponentActivity() {
                 if (showImportPdfDialog) {
                     ImportPdfEmployeeDialog(
                         sessionEmployeeName = sessionEmployeeName,
-                        onSessionEmployeeNameChange = { sessionEmployeeName = it },
+                        onSessionEmployeeNameChange = { sessionEmployeeName = it; if (it.isNotBlank()) { savedExportName = it; prefs.edit().putString("export_employee_name", it).apply() } },
                         codeRules = codeRules,
                         existingRecords = monthlyRecords,
                         onDismiss = { showImportPdfDialog = false },
@@ -324,12 +366,52 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                if (showHelpDialog) {
+                    fun openContact(url: String, msg: String) {
+                        val ok = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }.isSuccess
+                        if (!ok) Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                    }
+                    AlertDialog(
+                        onDismissRequest = { showHelpDialog = false },
+                        icon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null) },
+                        title = { Text("Jika ada masalah hubungi", fontWeight = FontWeight.Bold) },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Hubungi langsung melalui salah satu kontak berikut:", style = MaterialTheme.typography.bodySmall)
+                                FilledTonalButton(onClick = { openContact("https://wa.me/6282211500083", "WhatsApp tidak terpasang") }, modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Default.Chat, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("WhatsApp (0822-1150-0083)")
+                                }
+                                FilledTonalButton(onClick = { openContact("https://t.me/UjuAry", "Telegram tidak terpasang") }, modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Default.Send, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Telegram (@UjuAry)")
+                                }
+                                OutlinedButton(onClick = {
+                                    val ok = runCatching {
+                                        val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:mtsl8ary@gmail.com")).apply { putExtra(Intent.EXTRA_SUBJECT, "Bantuan Aplikasi Alarm Shift") }
+                                        startActivity(Intent.createChooser(i, "Kirim Email"))
+                                    }.isSuccess
+                                    if (!ok) Toast.makeText(this@MainActivity, "Aplikasi Email tidak ditemukan", Toast.LENGTH_SHORT).show()
+                                }, modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Default.Email, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Email (mtsl8ary@gmail.com)")
+                                }
+                                OutlinedButton(onClick = { openContact("https://github.com/uju-ary", "Tidak dapat membuka GitHub") }, modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Default.Code, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("GitHub (uju-ary)")
+                                }
+                            }
+                        },
+                        confirmButton = { TextButton(onClick = { showHelpDialog = false }) { Text("Tutup") } }
+                    )
+                }
+                // Dialog Pengaturan Umum
                 // Dialog Pengaturan Umum
                 if (showSettingsDialog) {
                     ShiftSettingsDialog(
                         schedule = currentSchedule,
                         templates = templates,
                         settings = notifSettings,
+                        themeMode = themeMode,
+                        onThemeModeChange = { mode -> themeMode = mode; prefs.edit().putString("theme_mode", mode).apply() },
+                        exportName = savedExportName.ifBlank { sessionEmployeeName },
+                        onExportNameChange = { name -> savedExportName = name; prefs.edit().putString("export_employee_name", name).apply() },
                         onOpenCodeRules = {
                             showSettingsDialog = false
                             showCodeRulesDialog = true
@@ -368,6 +450,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+            }
     private fun requestSystemPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {

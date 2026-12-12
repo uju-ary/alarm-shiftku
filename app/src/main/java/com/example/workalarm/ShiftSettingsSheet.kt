@@ -31,12 +31,17 @@ fun ShiftSettingsDialog(
     schedule: CustomRotationSchedule,
     templates: List<ShiftTemplate>,
     settings: AppNotificationSettings,
+    themeMode: String,
+    onThemeModeChange: (String) -> Unit,
+    exportName: String,
+    onExportNameChange: (String) -> Unit,
     onOpenCodeRules: () -> Unit,
     onDismiss: () -> Unit,
     onApplyChanges: (List<ShiftTemplate>, AppNotificationSettings, Boolean) -> Unit
 ) {
     val context = LocalContext.current
     var draftTemplates by remember { mutableStateOf(templates) }
+    var draftExportName by remember { mutableStateOf(exportName) }
     var draftSettings by remember { mutableStateOf(settings) }
     var applyRepeatToAllSteps by remember { mutableStateOf(true) }
     var editingTemplateIdx by remember { mutableStateOf<Int?>(null) }
@@ -70,7 +75,7 @@ fun ShiftSettingsDialog(
     ) { uri ->
         uri?.let {
             val ok = PdfScheduleExporter.writeToUri(
-                context, it, schedule, draftTemplates, exportRange.first, exportRange.second
+                context, it, schedule, draftTemplates, exportRange.first, exportRange.second, draftExportName
             )
             Toast.makeText(
                 context,
@@ -138,6 +143,13 @@ fun ShiftSettingsDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                Text("Mode Tema (Putih - Hijau)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("LIGHT" to "Light", "DARK" to "Dark", "AMOLED" to "AMOLED").forEach { (k, l) ->
+                        FilterChip(selected = themeMode == k, onClick = { onThemeModeChange(k) }, label = { Text(l) }, modifier = Modifier.weight(1f))
+                    }
+                }
+                HorizontalDivider()
                 // AKSES CEPAT KODE SHIFT DINAMIS PDF
                 FilledTonalButton(
                     onClick = onOpenCodeRules,
@@ -204,6 +216,18 @@ fun ShiftSettingsDialog(
                     mutableStateOf(draftSettings.defaultStopBeforeMinutes.toString())
                 }
 
+                OutlinedTextField(
+                    value = draftExportName,
+                    onValueChange = { draftExportName = it; onExportNameChange(it) },
+                    label = { Text("Nama untuk File Export PDF") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    text = "Nama file: ${PdfScheduleExporter.buildExportFileName(draftExportName, exportRange.first)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = startBeforeText,
@@ -470,7 +494,7 @@ fun ShiftSettingsDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = {
-                            savePdfLauncher.launch("Jadwal_Shift_Uju_Ary_${exportRange.first}_sd_${exportRange.second}.pdf")
+                            savePdfLauncher.launch(PdfScheduleExporter.buildExportFileName(draftExportName, exportRange.first))
                         },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -481,7 +505,7 @@ fun ShiftSettingsDialog(
                     FilledTonalButton(
                         onClick = {
                             PdfScheduleExporter.sharePdf(
-                                context, schedule, draftTemplates, exportRange.first, exportRange.second
+                                context, schedule, draftTemplates, exportRange.first, exportRange.second, draftExportName
                             )
                         },
                         modifier = Modifier.weight(1f)
