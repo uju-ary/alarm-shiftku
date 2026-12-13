@@ -152,54 +152,6 @@ fun ShiftSettingsDialog(
                     listOf("LIGHT" to "Light", "DARK" to "Dark", "AMOLED" to "AMOLED").forEach { (k, l) ->
                         FilterChip(selected = themeMode == k, onClick = { onThemeModeChange(k) }, label = { Text(l) }, modifier = Modifier.weight(1f))
                     }
-                }
-                OutlinedButton(
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("RGB", "RYB").forEach { mode ->
-                        FilterChip(
-                            label = { Text(mode) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth().height(36.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                    }
-                }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    listOf("HIJAU" to "Hijau", "KUNING" to "Kuning", "BIRU" to "Biru").forEach { (key, label) ->
-                        FilterChip(
-                            label = { Text(label) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    listOf("PINK" to "Pink", "ORANGE" to "Orange").forEach { (key, label) ->
-                        FilterChip(
-                            label = { Text(label) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth().height(34.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                    }
-                }
                 var selectedAccent by remember { mutableStateOf("HIJAU") }
                 val accentColor = remember(selectedAccent) {
                     when (selectedAccent) {
@@ -216,9 +168,6 @@ fun ShiftSettingsDialog(
                         "AMOLED" -> androidx.compose.ui.graphics.Color(0xFF000000)
                         else -> androidx.compose.ui.graphics.Color(0xFFFFFFFF)
                     }
-                }
-                val previewFg = remember(themeMode) {
-                    if (themeMode == "LIGHT") androidx.compose.ui.graphics.Color(0xFF111111) else androidx.compose.ui.graphics.Color(0xFFFFFFFF)
                 }
                 Text("Warna Pasangan Tema", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                 Row(
