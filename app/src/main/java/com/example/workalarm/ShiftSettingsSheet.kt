@@ -153,7 +153,6 @@ fun ShiftSettingsDialog(
                     listOf("LIGHT" to "Light", "DARK" to "Dark", "AMOLED" to "AMOLED").forEach { (k, l) ->
                         FilterChip(selected = themeMode == k, onClick = { onThemeModeChange(k) }, label = { Text(l) }, modifier = Modifier.weight(1f))
                     }
-                    }
                 }
                 OutlinedButton(
                     onClick = onOpenColorWheel,
