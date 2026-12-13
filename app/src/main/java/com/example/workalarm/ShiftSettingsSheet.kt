@@ -580,6 +580,7 @@ fun ShiftSettingsDialog(
             }) {
                 Text("Tutup")
             }
+        }
     )
 
     editingTemplateIdx?.let { idx ->
