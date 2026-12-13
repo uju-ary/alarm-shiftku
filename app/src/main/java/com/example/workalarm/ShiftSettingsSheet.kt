@@ -582,7 +582,6 @@ fun ShiftSettingsDialog(
             }) {
                 Text("Tutup")
             }
-        }
     )
 
     editingTemplateIdx?.let { idx ->
@@ -672,4 +671,3 @@ fun ShiftSettingsDialog(
             }
         ) { DatePicker(state = pickerState) }
     }
-}
