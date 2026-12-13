@@ -40,7 +40,6 @@ fun ShiftSettingsDialog(
     exportName: String,
     onExportNameChange: (String) -> Unit,
     onOpenCodeRules: () -> Unit,
-    onOpenColorWheel: () -> Unit = {},
     onDismiss: () -> Unit,
     onApplyChanges: (List<ShiftTemplate>, AppNotificationSettings, Boolean) -> Unit
 ) {
@@ -155,47 +154,66 @@ fun ShiftSettingsDialog(
                     }
                 }
                 OutlinedButton(
-                var greenSpace by remember { mutableStateOf("RGB") }
-                var greenC1 by remember { mutableFloatStateOf(0.18f) }
-                var greenC2 by remember { mutableFloatStateOf(0.62f) }
-                var greenC3 by remember { mutableFloatStateOf(0.32f) }
-                val computedGreen = remember(greenSpace, greenC1, greenC2, greenC3) {
-                    if (greenSpace == "RYB") {
-                        val r = greenC1; val y = greenC2; val b = greenC3
-                        val gMix = minOf(r, y)
-                        val outR = (r + y - gMix).coerceIn(0f, 1f)
-                        val outG = (gMix + y * 0.5f).coerceIn(0f, 1f)
-                        val outB = (b * 0.85f).coerceIn(0f, 1f)
-                        androidx.compose.ui.graphics.Color(outR, outG, outB)
-                    } else {
-                        androidx.compose.ui.graphics.Color(greenC1, greenC2, greenC3)
-                    }
                 }
-                Text("Nuansa Hijau ($greenSpace)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("RGB", "RYB").forEach { mode ->
                         FilterChip(
-                            selected = greenSpace == mode,
-                            onClick = { greenSpace = mode },
                             label = { Text(mode) },
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
-                Text(if (greenSpace == "RYB") "Merah (R): ${(greenC1 * 255).toInt()}" else "Red (R): ${(greenC1 * 255).toInt()}", style = MaterialTheme.typography.bodySmall)
-                Slider(value = greenC1, onValueChange = { greenC1 = it })
-                Text(if (greenSpace == "RYB") "Kuning (Y): ${(greenC2 * 255).toInt()}" else "Green (G): ${(greenC2 * 255).toInt()}", style = MaterialTheme.typography.bodySmall)
-                Slider(value = greenC2, onValueChange = { greenC2 = it })
-                Text(if (greenSpace == "RYB") "Biru (B): ${(greenC3 * 255).toInt()}" else "Blue (B): ${(greenC3 * 255).toInt()}", style = MaterialTheme.typography.bodySmall)
-                Slider(value = greenC3, onValueChange = { greenC3 = it })
                 Surface(
-                    color = computedGreen,
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth().height(36.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        val hexCode = String.format("#%02X%02X%02X", (computedGreen.red * 255).toInt(), (computedGreen.green * 255).toInt(), (computedGreen.blue * 255).toInt())
-                        Text("Preview Hijau: $hexCode", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                var selectedAccent by remember { mutableStateOf("HIJAU") }
+                val accentColor = remember(selectedAccent) {
+                    when (selectedAccent) {
+                        "KUNING" -> androidx.compose.ui.graphics.Color(0xFFFBC02D)
+                        "BIRU" -> androidx.compose.ui.graphics.Color(0xFF1E88E5)
+                        "PINK" -> androidx.compose.ui.graphics.Color(0xFFD81B60)
+                        "ORANGE" -> androidx.compose.ui.graphics.Color(0xFFFB8C00)
+                        else -> androidx.compose.ui.graphics.Color(0xFF2E7D32)
+                    }
+                }
+                Text("Pilihan Warna Aksen", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf("HIJAU" to "Hijau", "KUNING" to "Kuning", "BIRU" to "Biru").forEach { (key, label) ->
+                        FilterChip(
+                            selected = selectedAccent == key,
+                            onClick = { selectedAccent = key },
+                            label = { Text(label) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf("PINK" to "Pink", "ORANGE" to "Orange").forEach { (key, label) ->
+                        FilterChip(
+                            selected = selectedAccent == key,
+                            onClick = { selectedAccent = key },
+                            label = { Text(label) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Surface(
+                    color = accentColor,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth().height(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("Warna Terpilih: $selectedAccent", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 HorizontalDivider()
