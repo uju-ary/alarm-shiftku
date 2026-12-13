@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("work_alarm_ui_prefs", MODE_PRIVATE)
         setContent {
             var themeMode by remember { mutableStateOf(prefs.getString("theme_mode", "LIGHT") ?: "LIGHT") }
+            var themeAccent by remember { mutableStateOf(prefs.getString("theme_accent", "HIJAU") ?: "HIJAU") }
             var savedExportName by remember { mutableStateOf(prefs.getString("export_employee_name", "") ?: "") }
             val greenLight = lightColorScheme(
                 primary = Color(0xFF1B5E20), onPrimary = Color.White,
@@ -81,7 +82,20 @@ class MainActivity : ComponentActivity() {
                 surfaceContainer = Color(0xFF0D120E), surfaceContainerHigh = Color(0xFF141B16),
                 surfaceVariant = Color(0xFF121813)
             )
-            val activeScheme = when (themeMode) { "DARK" -> greenDark; "AMOLED" -> greenAmoled; else -> greenLight }
+            val activeScheme = remember(themeMode, themeAccent) {
+                val (pLight, pContainerLight, sLight, pDark, pContainerDark, sDark) = when (themeAccent) {
+                    "KUNING" -> listOf(Color(0xFFF57F17), Color(0xFFFFF9C4), Color(0xFFFBC02D), Color(0xFFFFEE58), Color(0xFFF57F17), Color(0xFFFFF59D))
+                    "PINK" -> listOf(Color(0xFFAD1457), Color(0xFFFCE4EC), Color(0xFFD81B60), Color(0xFFF48FB1), Color(0xFF880E4F), Color(0xFFF8BBD0))
+                    "BIRU" -> listOf(Color(0xFF1565C0), Color(0xFFE3F2FD), Color(0xFF1E88E5), Color(0xFF90CAF9), Color(0xFF0D47A1), Color(0xFF64B5F6))
+                    "ORANGE" -> listOf(Color(0xFFE65100), Color(0xFFFFE0B2), Color(0xFFFB8C00), Color(0xFFFFB74D), Color(0xFFBF360C), Color(0xFFFFCC80))
+                    else -> listOf(Color(0xFF1B5E20), Color(0xFFC8E6C9), Color(0xFF2E7D32), Color(0xFF81C784), Color(0xFF1B5E20), Color(0xFFA5D6A7))
+                }
+                when (themeMode) {
+                    "DARK" -> greenDark.copy(primary = pDark, primaryContainer = pContainerDark, secondary = sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
+                    "AMOLED" -> greenAmoled.copy(primary = pDark, primaryContainer = pContainerDark, secondary = sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
+                    else -> greenLight.copy(primary = pLight, primaryContainer = pContainerLight, secondary = sLight, onPrimary = Color.White, onPrimaryContainer = Color(0xFF111111))
+                }
+            }
             var themeColor by remember { mutableStateOf(ThemeColorManager.getThemeColor(this@MainActivity)) }
             var logoTintColor by remember { mutableStateOf(ThemeColorManager.getLogoTintColor(this@MainActivity)) }
             var logoTintEnabled by remember { mutableStateOf(ThemeColorManager.isLogoTintEnabled(this@MainActivity)) }
@@ -406,6 +420,8 @@ class MainActivity : ComponentActivity() {
                         settings = notifSettings,
                         themeMode = themeMode,
                         onThemeModeChange = { mode -> themeMode = mode; prefs.edit().putString("theme_mode", mode).apply() },
+                        themeAccent = themeAccent,
+                        onThemeAccentChange = { acc -> themeAccent = acc; prefs.edit().putString("theme_accent", acc).apply() },
                         exportName = savedExportName.ifBlank { sessionEmployeeName },
                         onExportNameChange = { name -> savedExportName = name; prefs.edit().putString("export_employee_name", name).apply() },
                         onOpenCodeRules = {

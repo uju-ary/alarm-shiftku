@@ -37,6 +37,8 @@ fun ShiftSettingsDialog(
     settings: AppNotificationSettings,
     themeMode: String,
     onThemeModeChange: (String) -> Unit,
+    themeAccent: String,
+    onThemeAccentChange: (String) -> Unit,
     exportName: String,
     onExportNameChange: (String) -> Unit,
     onOpenCodeRules: () -> Unit,
@@ -153,7 +155,7 @@ fun ShiftSettingsDialog(
                         FilterChip(selected = themeMode == k, onClick = { onThemeModeChange(k) }, label = { Text(l) }, modifier = Modifier.weight(1f))
                     }
                 }
-                var selectedAccent by remember { mutableStateOf("HIJAU") }
+                var selectedAccent by remember(themeAccent) { mutableStateOf(themeAccent) }
                 val accentColor = remember(selectedAccent) {
                     when (selectedAccent) {
                         "KUNING" -> androidx.compose.ui.graphics.Color(0xFFFBC02D)
@@ -178,7 +180,7 @@ fun ShiftSettingsDialog(
                     listOf("HIJAU" to "Hijau", "KUNING" to "Kuning", "PINK" to "Pink").forEach { (key, label) ->
                         FilterChip(
                             selected = selectedAccent == key,
-                            onClick = { selectedAccent = key },
+                            onClick = { selectedAccent = key; onThemeAccentChange(key) },
                             label = { Text(label) },
                             modifier = Modifier.weight(1f)
                         )
@@ -191,7 +193,7 @@ fun ShiftSettingsDialog(
                     listOf("BIRU" to "Biru", "ORANGE" to "Orange").forEach { (key, label) ->
                         FilterChip(
                             selected = selectedAccent == key,
-                            onClick = { selectedAccent = key },
+                            onClick = { selectedAccent = key; onThemeAccentChange(key) },
                             label = { Text(label) },
                             modifier = Modifier.weight(1f)
                         )
