@@ -100,12 +100,6 @@ class MainActivity : ComponentActivity() {
                     else -> greenLight.copy(primary = pal.pLight, primaryContainer = pal.pContainerLight, secondary = pal.sLight, onPrimary = Color.White, onPrimaryContainer = Color(0xFF111111))
                 }
             }
-                when (themeMode) {
-                    "DARK" -> greenDark.copy(primary = pDark, primaryContainer = pContainerDark, secondary = sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
-                    "AMOLED" -> greenAmoled.copy(primary = pDark, primaryContainer = pContainerDark, secondary = sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
-                    else -> greenLight.copy(primary = pLight, primaryContainer = pContainerLight, secondary = sLight, onPrimary = Color.White, onPrimaryContainer = Color(0xFF111111))
-                }
-            }
             var themeColor by remember { mutableStateOf(ThemeColorManager.getThemeColor(this@MainActivity)) }
             var logoTintColor by remember { mutableStateOf(ThemeColorManager.getLogoTintColor(this@MainActivity)) }
             var logoTintEnabled by remember { mutableStateOf(ThemeColorManager.isLogoTintEnabled(this@MainActivity)) }
