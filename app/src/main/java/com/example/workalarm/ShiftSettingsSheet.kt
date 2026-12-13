@@ -170,25 +170,13 @@ fun ShiftSettingsDialog(
                     Box(contentAlignment = Alignment.Center) {
                     }
                 }
-                var selectedAccent by remember { mutableStateOf("HIJAU") }
-                val accentColor = remember(selectedAccent) {
-                    when (selectedAccent) {
-                        "KUNING" -> androidx.compose.ui.graphics.Color(0xFFFBC02D)
-                        "BIRU" -> androidx.compose.ui.graphics.Color(0xFF1E88E5)
-                        "PINK" -> androidx.compose.ui.graphics.Color(0xFFD81B60)
-                        "ORANGE" -> androidx.compose.ui.graphics.Color(0xFFFB8C00)
-                        else -> androidx.compose.ui.graphics.Color(0xFF2E7D32)
-                    }
                 }
-                Text("Pilihan Warna Aksen", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf("HIJAU" to "Hijau", "KUNING" to "Kuning", "BIRU" to "Biru").forEach { (key, label) ->
                         FilterChip(
-                            selected = selectedAccent == key,
-                            onClick = { selectedAccent = key },
                             label = { Text(label) },
                             modifier = Modifier.weight(1f)
                         )
@@ -200,6 +188,58 @@ fun ShiftSettingsDialog(
                 ) {
                     listOf("PINK" to "Pink", "ORANGE" to "Orange").forEach { (key, label) ->
                         FilterChip(
+                            label = { Text(label) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth().height(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                    }
+                }
+                var selectedAccent by remember { mutableStateOf("HIJAU") }
+                val accentColor = remember(selectedAccent) {
+                    when (selectedAccent) {
+                        "KUNING" -> androidx.compose.ui.graphics.Color(0xFFFBC02D)
+                        "PINK" -> androidx.compose.ui.graphics.Color(0xFFD81B60)
+                        "BIRU" -> androidx.compose.ui.graphics.Color(0xFF1E88E5)
+                        "ORANGE" -> androidx.compose.ui.graphics.Color(0xFFFB8C00)
+                        else -> androidx.compose.ui.graphics.Color(0xFF2E7D32)
+                    }
+                }
+                val previewBg = remember(themeMode) {
+                    when (themeMode) {
+                        "DARK" -> androidx.compose.ui.graphics.Color(0xFF1C1F1D)
+                        "AMOLED" -> androidx.compose.ui.graphics.Color(0xFF000000)
+                        else -> androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+                    }
+                }
+                val previewFg = remember(themeMode) {
+                    if (themeMode == "LIGHT") androidx.compose.ui.graphics.Color(0xFF111111) else androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+                }
+                Text("Warna Pasangan Tema", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf("HIJAU" to "Hijau", "KUNING" to "Kuning", "PINK" to "Pink").forEach { (key, label) ->
+                        FilterChip(
+                            selected = selectedAccent == key,
+                            onClick = { selectedAccent = key },
+                            label = { Text(label) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf("BIRU" to "Biru", "ORANGE" to "Orange").forEach { (key, label) ->
+                        FilterChip(
                             selected = selectedAccent == key,
                             onClick = { selectedAccent = key },
                             label = { Text(label) },
@@ -208,12 +248,19 @@ fun ShiftSettingsDialog(
                     }
                 }
                 Surface(
-                    color = accentColor,
+                    color = previewBg,
                     shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth().height(34.dp)
+                    modifier = Modifier.fillMaxWidth().height(40.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("Warna Terpilih: $selectedAccent", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.SemiBold)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Text(
+                            text = "$themeMode + $selectedAccent",
+                            color = accentColor,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
                 HorizontalDivider()
