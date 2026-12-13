@@ -82,7 +82,15 @@ class MainActivity : ComponentActivity() {
                 surfaceVariant = Color(0xFF121813)
             )
             val activeScheme = when (themeMode) { "DARK" -> greenDark; "AMOLED" -> greenAmoled; else -> greenLight }
-            MaterialTheme(colorScheme = activeScheme) {
+            var themeColor by remember { mutableStateOf(ThemeColorManager.getThemeColor(this@MainActivity)) }
+            var logoTintColor by remember { mutableStateOf(ThemeColorManager.getLogoTintColor(this@MainActivity)) }
+            var logoTintEnabled by remember { mutableStateOf(ThemeColorManager.isLogoTintEnabled(this@MainActivity)) }
+            var showColorWheel by remember { mutableStateOf(false) }
+            val customScheme = activeScheme.copy(
+                primary = themeColor,
+                secondary = themeColor
+            )
+            MaterialTheme(colorScheme = customScheme) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 var templates by remember {
                     mutableStateOf(ScheduleStorage.loadTemplates(this))
@@ -365,6 +373,33 @@ class MainActivity : ComponentActivity() {
 
                 // Dialog Pengaturan Umum
                 if (showSettingsDialog) {
+                if (showColorWheel) {
+                    ColorCustomizationDialog(
+                        currentThemeColor = themeColor,
+                        currentLogoTint = logoTintColor,
+                        logoTintEnabled = logoTintEnabled,
+                        onDismiss = { showColorWheel = false },
+                        onApply = { newTheme, newLogoTint, enabled ->
+                            themeColor = newTheme
+                            logoTintColor = newLogoTint
+                            logoTintEnabled = enabled
+                            ThemeColorManager.setThemeColor(this@MainActivity, newTheme)
+                            ThemeColorManager.setLogoTintColor(this@MainActivity, newLogoTint)
+                            ThemeColorManager.setLogoTintEnabled(this@MainActivity, enabled)
+                            showColorWheel = false
+                            Toast.makeText(this@MainActivity, "Warna tema & ikon logo diperbarui!", Toast.LENGTH_SHORT).show()
+                        },
+                        onResetDefault = {
+                            ThemeColorManager.resetToDefault(this@MainActivity)
+                            themeColor = ThemeColorManager.DEFAULT_GREEN
+                            logoTintColor = ThemeColorManager.DEFAULT_LOGO_TINT
+                            logoTintEnabled = true
+                            showColorWheel = false
+                            Toast.makeText(this@MainActivity, "Warna dikembalikan ke hijau bawaan!", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+
                     ShiftSettingsDialog(
                         schedule = currentSchedule,
                         templates = templates,

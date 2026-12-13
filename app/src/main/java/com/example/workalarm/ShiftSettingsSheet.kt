@@ -40,6 +40,7 @@ fun ShiftSettingsDialog(
     exportName: String,
     onExportNameChange: (String) -> Unit,
     onOpenCodeRules: () -> Unit,
+    onOpenColorWheel: () -> Unit = {},
     onDismiss: () -> Unit,
     onApplyChanges: (List<ShiftTemplate>, AppNotificationSettings, Boolean) -> Unit
 ) {
@@ -152,6 +153,12 @@ fun ShiftSettingsDialog(
                     listOf("LIGHT" to "Light", "DARK" to "Dark", "AMOLED" to "AMOLED").forEach { (k, l) ->
                         FilterChip(selected = themeMode == k, onClick = { onThemeModeChange(k) }, label = { Text(l) }, modifier = Modifier.weight(1f))
                     }
+                OutlinedButton(
+                    onClick = onOpenColorWheel,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Atur Roda Warna (Tema & Ikon Logo)")
+                }
                 }
                 HorizontalDivider()
                 // AKSES CEPAT KODE SHIFT DINAMIS PDF
