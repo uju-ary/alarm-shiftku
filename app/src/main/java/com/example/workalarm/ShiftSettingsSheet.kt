@@ -724,4 +724,3 @@ fun ShiftSettingsDialog(
         ) { DatePicker(state = pickerState) }
     }
 }
-}
