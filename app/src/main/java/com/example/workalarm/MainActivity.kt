@@ -82,14 +82,24 @@ class MainActivity : ComponentActivity() {
                 surfaceContainer = Color(0xFF0D120E), surfaceContainerHigh = Color(0xFF141B16),
                 surfaceVariant = Color(0xFF121813)
             )
+            data class AccentPalette(
+                val pLight: Color, val pContainerLight: Color, val sLight: Color,
+                val pDark: Color, val pContainerDark: Color, val sDark: Color
+            )
             val activeScheme = remember(themeMode, themeAccent) {
-                val (pLight, pContainerLight, sLight, pDark, pContainerDark, sDark) = when (themeAccent) {
-                    "KUNING" -> listOf(Color(0xFFF57F17), Color(0xFFFFF9C4), Color(0xFFFBC02D), Color(0xFFFFEE58), Color(0xFFF57F17), Color(0xFFFFF59D))
-                    "PINK" -> listOf(Color(0xFFAD1457), Color(0xFFFCE4EC), Color(0xFFD81B60), Color(0xFFF48FB1), Color(0xFF880E4F), Color(0xFFF8BBD0))
-                    "BIRU" -> listOf(Color(0xFF1565C0), Color(0xFFE3F2FD), Color(0xFF1E88E5), Color(0xFF90CAF9), Color(0xFF0D47A1), Color(0xFF64B5F6))
-                    "ORANGE" -> listOf(Color(0xFFE65100), Color(0xFFFFE0B2), Color(0xFFFB8C00), Color(0xFFFFB74D), Color(0xFFBF360C), Color(0xFFFFCC80))
-                    else -> listOf(Color(0xFF1B5E20), Color(0xFFC8E6C9), Color(0xFF2E7D32), Color(0xFF81C784), Color(0xFF1B5E20), Color(0xFFA5D6A7))
+                val pal = when (themeAccent) {
+                    "KUNING" -> AccentPalette(Color(0xFFF57F17), Color(0xFFFFF9C4), Color(0xFFFBC02D), Color(0xFFFFEE58), Color(0xFFF57F17), Color(0xFFFFF59D))
+                    "PINK" -> AccentPalette(Color(0xFFAD1457), Color(0xFFFCE4EC), Color(0xFFD81B60), Color(0xFFF48FB1), Color(0xFF880E4F), Color(0xFFF8BBD0))
+                    "BIRU" -> AccentPalette(Color(0xFF1565C0), Color(0xFFE3F2FD), Color(0xFF1E88E5), Color(0xFF90CAF9), Color(0xFF0D47A1), Color(0xFF64B5F6))
+                    "ORANGE" -> AccentPalette(Color(0xFFE65100), Color(0xFFFFE0B2), Color(0xFFFB8C00), Color(0xFFFFB74D), Color(0xFFBF360C), Color(0xFFFFCC80))
+                    else -> AccentPalette(Color(0xFF1B5E20), Color(0xFFC8E6C9), Color(0xFF2E7D32), Color(0xFF81C784), Color(0xFF1B5E20), Color(0xFFA5D6A7))
                 }
+                when (themeMode) {
+                    "DARK" -> greenDark.copy(primary = pal.pDark, primaryContainer = pal.pContainerDark, secondary = pal.sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
+                    "AMOLED" -> greenAmoled.copy(primary = pal.pDark, primaryContainer = pal.pContainerDark, secondary = pal.sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
+                    else -> greenLight.copy(primary = pal.pLight, primaryContainer = pal.pContainerLight, secondary = pal.sLight, onPrimary = Color.White, onPrimaryContainer = Color(0xFF111111))
+                }
+            }
                 when (themeMode) {
                     "DARK" -> greenDark.copy(primary = pDark, primaryContainer = pContainerDark, secondary = sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
                     "AMOLED" -> greenAmoled.copy(primary = pDark, primaryContainer = pContainerDark, secondary = sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
