@@ -563,7 +563,6 @@ fun ShiftSettingsDialog(
                         OutlinedButton(onClick = { openContactUrl("https://github.com/uju-ary") }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.Code, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("GitHub (uju-ary)")
                         }
-                    }
             }
         },
         confirmButton = {
