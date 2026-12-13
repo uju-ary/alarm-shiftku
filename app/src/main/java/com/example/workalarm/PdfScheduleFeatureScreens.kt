@@ -587,7 +587,7 @@ fun CheckAndEditMonthlyScheduleScreen(
                 },
                 enabled = isReadyForAlarm,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isThisPeriodActive) Color(0xFF2E7D32) else MaterialTheme.colorScheme.primary
+                    containerColor = if (isThisPeriodActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {

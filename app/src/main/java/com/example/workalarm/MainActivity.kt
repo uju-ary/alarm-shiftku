@@ -95,19 +95,28 @@ class MainActivity : ComponentActivity() {
                     else -> AccentPalette(Color(0xFF1B5E20), Color(0xFFC8E6C9), Color(0xFF2E7D32), Color(0xFF81C784), Color(0xFF1B5E20), Color(0xFFA5D6A7))
                 }
                 when (themeMode) {
-                    "DARK" -> greenDark.copy(primary = pal.pDark, primaryContainer = pal.pContainerDark, secondary = pal.sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
-                    "AMOLED" -> greenAmoled.copy(primary = pal.pDark, primaryContainer = pal.pContainerDark, secondary = pal.sDark, onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White)
-                    else -> greenLight.copy(primary = pal.pLight, primaryContainer = pal.pContainerLight, secondary = pal.sLight, onPrimary = Color.White, onPrimaryContainer = Color(0xFF111111))
+                    "DARK" -> greenDark.copy(
+                        primary = pal.pDark, primaryContainer = pal.pContainerDark,
+                        secondary = pal.sDark, secondaryContainer = pal.pContainerDark,
+                        onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White, onSecondaryContainer = Color.White
+                    )
+                    "AMOLED" -> greenAmoled.copy(
+                        primary = pal.pDark, primaryContainer = pal.pContainerDark,
+                        secondary = pal.sDark, secondaryContainer = pal.pContainerDark,
+                        onPrimary = Color(0xFF111111), onPrimaryContainer = Color.White, onSecondaryContainer = Color.White
+                    )
+                    else -> greenLight.copy(
+                        primary = pal.pLight, primaryContainer = pal.pContainerLight,
+                        secondary = pal.sLight, secondaryContainer = pal.pContainerLight,
+                        onPrimary = Color.White, onPrimaryContainer = Color(0xFF111111), onSecondaryContainer = Color(0xFF111111)
+                    )
                 }
             }
             var themeColor by remember { mutableStateOf(ThemeColorManager.getThemeColor(this@MainActivity)) }
             var logoTintColor by remember { mutableStateOf(ThemeColorManager.getLogoTintColor(this@MainActivity)) }
             var logoTintEnabled by remember { mutableStateOf(ThemeColorManager.isLogoTintEnabled(this@MainActivity)) }
             var showColorWheel by remember { mutableStateOf(false) }
-            val customScheme = activeScheme.copy(
-                primary = themeColor,
-                secondary = themeColor
-            )
+            val customScheme = activeScheme
             MaterialTheme(colorScheme = customScheme) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 var templates by remember {
