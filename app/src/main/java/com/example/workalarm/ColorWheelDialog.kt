@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -38,6 +41,17 @@ fun ColorWheelPicker(
     var hue by remember { mutableFloatStateOf(initialHsv.first) }
     var saturation by remember { mutableFloatStateOf(initialHsv.second) }
     var brightness by remember { mutableFloatStateOf(initialHsv.third) }
+
+    val redInt = (selectedColor.red * 255f).roundToInt().coerceIn(0, 255)
+    val greenInt = (selectedColor.green * 255f).roundToInt().coerceIn(0, 255)
+    val blueInt = (selectedColor.blue * 255f).roundToInt().coerceIn(0, 255)
+
+    fun syncHsvFromColor(c: Color) {
+        val hsv = ThemeColorManager.colorToHsv(c)
+        hue = hsv.first
+        saturation = hsv.second
+        brightness = hsv.third
+    }
 
     fun updateFromOffset(offset: Offset, sizePx: Float) {
         val radius = sizePx / 2f
@@ -53,14 +67,14 @@ fun ColorWheelPicker(
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        var canvasSizePx by remember { mutableFloatStateOf(220f) }
+        var canvasSizePx by remember { mutableFloatStateOf(196f) }
 
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(220.dp)
+                .size(196.dp)
                 .pointerInput(Unit) {
                     detectTapGestures { tapOffset ->
                         updateFromOffset(tapOffset, canvasSizePx)
@@ -118,29 +132,52 @@ fun ColorWheelPicker(
 
                 drawCircle(
                     color = Color.White,
-                    radius = 11.dp.toPx(),
+                    radius = 10.dp.toPx(),
                     center = Offset(selectorX, selectorY)
                 )
                 drawCircle(
                     color = ThemeColorManager.hsvToColor(hue, saturation, brightness),
-                    radius = 8.dp.toPx(),
+                    radius = 7.dp.toPx(),
                     center = Offset(selectorX, selectorY)
                 )
             }
         }
 
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = "Kecerahan: ${(brightness * 100).toInt()}%",
-                style = MaterialTheme.typography.labelMedium
-            )
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("R: $redInt", style = MaterialTheme.typography.labelSmall, color = Color(0xFFDC2626))
             Slider(
-                value = brightness,
-                onValueChange = {
-                    brightness = it
-                    onColorChanged(ThemeColorManager.hsvToColor(hue, saturation, brightness))
+                value = redInt.toFloat(),
+                onValueChange = { r ->
+                    val next = Color(r.roundToInt() / 255f, greenInt / 255f, blueInt / 255f, 1f)
+                    syncHsvFromColor(next)
+                    onColorChanged(next)
                 },
-                valueRange = 0.25f..1f
+                valueRange = 0f..255f,
+                modifier = Modifier.height(28.dp)
+            )
+
+            Text("G: $greenInt", style = MaterialTheme.typography.labelSmall, color = Color(0xFF16A34A))
+            Slider(
+                value = greenInt.toFloat(),
+                onValueChange = { g ->
+                    val next = Color(redInt / 255f, g.roundToInt() / 255f, blueInt / 255f, 1f)
+                    syncHsvFromColor(next)
+                    onColorChanged(next)
+                },
+                valueRange = 0f..255f,
+                modifier = Modifier.height(28.dp)
+            )
+
+            Text("B: $blueInt", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2563EB))
+            Slider(
+                value = blueInt.toFloat(),
+                onValueChange = { b ->
+                    val next = Color(redInt / 255f, greenInt / 255f, b.roundToInt() / 255f, 1f)
+                    syncHsvFromColor(next)
+                    onColorChanged(next)
+                },
+                valueRange = 0f..255f,
+                modifier = Modifier.height(28.dp)
             )
         }
 
@@ -149,7 +186,7 @@ fun ColorWheelPicker(
             verticalAlignment = Alignment.CenterVertically
         ) {
             val presets = listOf(
-                Color(0xFF16A34A), // Hijau tema awal
+                Color(0xFF16A34A), // Hijau awal
                 Color(0xFF0284C7), // Biru
                 Color(0xFFEA580C), // Oranye
                 Color(0xFFDC2626), // Merah
@@ -159,15 +196,12 @@ fun ColorWheelPicker(
             presets.forEach { preset ->
                 Box(
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(26.dp)
                         .clip(CircleShape)
                         .background(preset)
                         .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
                         .clickable {
-                            val hsv = ThemeColorManager.colorToHsv(preset)
-                            hue = hsv.first
-                            saturation = hsv.second
-                            brightness = hsv.third
+                            syncHsvFromColor(preset)
                             onColorChanged(preset)
                         }
                 )
@@ -185,18 +219,28 @@ fun ColorCustomizationDialog(
     onApply: (newThemeColor: Color, newLogoTint: Color, tintEnabled: Boolean) -> Unit,
     onResetDefault: () -> Unit
 ) {
-    var activeTab by remember { mutableIntStateOf(0) } // 0 = Tema Aplikasi, 1 = Warna Ikon Logo
+    var activeTab by remember { mutableIntStateOf(0) } // 0 = Tema (Light/Dark/AMOLED), 1 = Ikon Logo
     var draftThemeColor by remember { mutableStateOf(currentThemeColor) }
     var draftLogoTint by remember { mutableStateOf(currentLogoTint) }
     var draftTintEnabled by remember { mutableStateOf(logoTintEnabled) }
 
+    val activeColor = if (activeTab == 0) draftThemeColor else draftLogoTint
+    val hexCode = String.format(
+        "#%02X%02X%02X",
+        (activeColor.red * 255f).roundToInt().coerceIn(0, 255),
+        (activeColor.green * 255f).roundToInt().coerceIn(0, 255),
+        (activeColor.blue * 255f).roundToInt().coerceIn(0, 255)
+    )
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Setelan Roda Warna") },
+        title = { Text("Roda Warna RGB") },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -229,11 +273,12 @@ fun ColorCustomizationDialog(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(if (activeTab == 0) draftThemeColor else draftLogoTint)
+                            .background(activeColor)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (activeTab == 0) "Pratinjau Warna Tema" else "Pratinjau Warna Ikon Logo",
+                            text = if (activeTab == 0) "Warna Utama Tema ($hexCode)" else "Warna Ikon Logo ($hexCode)",
                             style = MaterialTheme.typography.bodyMedium
                         )
                         if (activeTab == 1) {
@@ -242,7 +287,7 @@ fun ColorCustomizationDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Terapkan warna pada ikon", style = MaterialTheme.typography.labelSmall)
+                                Text("Aktifkan warna ikon", style = MaterialTheme.typography.labelSmall)
                                 Switch(
                                     checked = draftTintEnabled,
                                     onCheckedChange = { draftTintEnabled = it }
@@ -253,7 +298,7 @@ fun ColorCustomizationDialog(
                 }
 
                 ColorWheelPicker(
-                    selectedColor = if (activeTab == 0) draftThemeColor else draftLogoTint,
+                    selectedColor = activeColor,
                     onColorChanged = { picked ->
                         if (activeTab == 0) {
                             draftThemeColor = picked
@@ -270,13 +315,13 @@ fun ColorCustomizationDialog(
                 onClick = { onApply(draftThemeColor, draftLogoTint, draftTintEnabled) },
                 colors = ButtonDefaults.buttonColors(containerColor = draftThemeColor)
             ) {
-                Text("Simpan Warna")
+                Text("Simpan")
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextButton(onClick = onResetDefault) {
-                    Text("Reset Hijau")
+                    Text("Reset")
                 }
                 TextButton(onClick = onDismiss) {
                     Text("Batal")
