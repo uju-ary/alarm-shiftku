@@ -42,7 +42,6 @@ fun ShiftSettingsDialog(
     onOpenCodeRules: () -> Unit,
     onOpenColorWheel: () -> Unit = {},
     onOpenColorWheel: () -> Unit = {},
-    onOpenColorWheel: () -> Unit = {},
     onDismiss: () -> Unit,
     onApplyChanges: (List<ShiftTemplate>, AppNotificationSettings, Boolean) -> Unit
 ) {
@@ -163,13 +162,6 @@ fun ShiftSettingsDialog(
                     Text("Atur Roda Warna (Tema & Ikon Logo)")
                 }
                     }
-                }
-                OutlinedButton(
-                    onClick = onOpenColorWheel,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Atur Roda Warna (Tema & Ikon Logo)")
-                }
                 OutlinedButton(
                     onClick = onOpenColorWheel,
                     modifier = Modifier.fillMaxWidth()
@@ -558,24 +550,13 @@ fun ShiftSettingsDialog(
                     ) {
                         Text("Dukung via Saweria (saweria.co/ujuary)")
                     }
-                    OutlinedButton(
-                        onClick = {
-                            runCatching {
-                                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://saweria.co/ujuary"))
-                                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                context.startActivity(intent)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Dukung via Saweria (saweria.co/ujuary)")
-                    }
                     Text("Silakan hubungi pengembang jika menemukan kendala atau saran fitur:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     fun openContactUrl(url: String) {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                             .onFailure { Toast.makeText(context, "Tidak dapat membuka tautan", Toast.LENGTH_SHORT).show() }
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        }
                         FilledTonalButton(onClick = { openContactUrl("https://t.me/UjuAry") }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.Send, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Telegram (@UjuAry)")
                         }
