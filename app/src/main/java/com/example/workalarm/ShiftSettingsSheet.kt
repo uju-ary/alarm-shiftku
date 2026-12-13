@@ -160,12 +160,12 @@ fun ShiftSettingsDialog(
                 ) {
                     Text("Atur Roda Warna (Tema & Ikon Logo)")
                 }
+                }
                 OutlinedButton(
                     onClick = onOpenColorWheel,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Atur Roda Warna (Tema & Ikon Logo)")
-                }
                 }
                 HorizontalDivider()
                 // AKSES CEPAT KODE SHIFT DINAMIS PDF
