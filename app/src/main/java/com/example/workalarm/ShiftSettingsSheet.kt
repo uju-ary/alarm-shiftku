@@ -42,6 +42,7 @@ fun ShiftSettingsDialog(
     onOpenCodeRules: () -> Unit,
     onOpenColorWheel: () -> Unit = {},
     onOpenColorWheel: () -> Unit = {},
+    onOpenColorWheel: () -> Unit = {},
     onDismiss: () -> Unit,
     onApplyChanges: (List<ShiftTemplate>, AppNotificationSettings, Boolean) -> Unit
 ) {
@@ -153,6 +154,14 @@ fun ShiftSettingsDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("LIGHT" to "Light", "DARK" to "Dark", "AMOLED" to "AMOLED").forEach { (k, l) ->
                         FilterChip(selected = themeMode == k, onClick = { onThemeModeChange(k) }, label = { Text(l) }, modifier = Modifier.weight(1f))
+                    }
+                }
+                OutlinedButton(
+                    onClick = onOpenColorWheel,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Atur Roda Warna (Tema & Ikon Logo)")
+                }
                     }
                 }
                 OutlinedButton(
@@ -537,6 +546,18 @@ fun ShiftSettingsDialog(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                     Text("Status Iklan: ${AdMobManager.lastLoadStatus}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("Jika ada masalah hubungi", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                    OutlinedButton(
+                        onClick = {
+                            runCatching {
+                                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://saweria.co/ujuary"))
+                                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Dukung via Saweria (saweria.co/ujuary)")
+                    }
                     OutlinedButton(
                         onClick = {
                             runCatching {
