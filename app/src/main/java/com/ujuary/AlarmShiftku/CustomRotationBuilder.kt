@@ -1,4 +1,4 @@
-package com.example.workalarm
+package com.ujuary.AlarmShiftku
 import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.layout.*

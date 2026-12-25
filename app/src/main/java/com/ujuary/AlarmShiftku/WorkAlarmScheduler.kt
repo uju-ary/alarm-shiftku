@@ -1,4 +1,4 @@
-package com.example.workalarm
+package com.ujuary.AlarmShiftku
 
 import android.app.AlarmManager
 import android.app.PendingIntent

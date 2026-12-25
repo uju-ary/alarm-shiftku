@@ -1,4 +1,4 @@
-package com.example.workalarm
+package com.ujuary.AlarmShiftku
 
 import android.content.Context
 import android.graphics.Color as AndroidColor

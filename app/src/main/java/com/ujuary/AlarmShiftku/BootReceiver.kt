@@ -1,4 +1,4 @@
-package com.example.workalarm
+package com.ujuary.AlarmShiftku
 
 import android.content.BroadcastReceiver
 import android.content.Context

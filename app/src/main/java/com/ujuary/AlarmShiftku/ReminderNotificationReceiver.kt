@@ -1,4 +1,4 @@
-package com.example.workalarm
+package com.ujuary.AlarmShiftku
 
 import android.Manifest
 import android.app.NotificationChannel

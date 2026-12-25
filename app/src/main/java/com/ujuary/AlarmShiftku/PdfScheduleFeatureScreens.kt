@@ -1,4 +1,4 @@
-package com.example.workalarm
+package com.ujuary.AlarmShiftku
 
 import android.net.Uri
 import android.widget.Toast

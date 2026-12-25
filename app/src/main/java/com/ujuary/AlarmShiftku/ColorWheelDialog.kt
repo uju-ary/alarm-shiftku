@@ -1,4 +1,4 @@
-package com.example.workalarm
+package com.ujuary.AlarmShiftku
 
 import android.graphics.SweepGradient
 import androidx.compose.foundation.Canvas

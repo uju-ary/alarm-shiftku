@@ -1,4 +1,4 @@
-package com.example.workalarm
+package com.ujuary.AlarmShiftku
 
 import java.time.LocalDate
 import java.time.LocalDateTime
