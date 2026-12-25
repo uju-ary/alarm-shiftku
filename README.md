@@ -1,23 +1,44 @@
 # Alarm ShiftKu
 
-Aplikasi alarm jadwal kerja untuk Android berbasis **Kotlin** dan **Jetpack Compose**, dirancang untuk jadwal shift bergilir, pembacaan dokumen PDF, dan tampilan yang bisa disesuaikan.
+**Alarm ShiftKu** adalah aplikasi alarm jadwal kerja untuk Android berbasis **Kotlin** dan **Jetpack Compose**. Dirancang untuk membantu pekerja shift mengatur rotasi jam kerja, membaca jadwal PDF, dan menyesuaikan tampilan layar tanpa ribet.
 
-## Fitur Utama
-- **Penjadwalan Shift & Alarm:** Mendukung kode shift (**MS2**, **MS3**, **MS4**), mesin rotasi alarm (`RotationAlarmEngine`, `WorkAlarmScheduler`), foreground service (`AlarmService`), serta receiver boot dan pengingat (`AlarmReceiver`, `BootReceiver`, `ReminderNotificationReceiver`).
-- **Jadwal PDF:** Impor, parser, layar fitur, dan ekspor jadwal kerja berbasis PDF (`PdfScheduleParser`, `PdfScheduleFeatureScreens`, `PdfScheduleExporter`, `ScheduleStorage`).
-- **Tema & Kustomisasi:** Mode terang, gelap, dan **AMOLED**, pilihan aksen warna (`HIJAU`, `KUNING`, `PINK`, `BIRU`, `ORANGE`), roda warna (`ColorWheelDialog`), dan penyimpanan preferensi UI.
-- **Monetisasi & Utilitas:** Integrasi `AdMobManager` dan dukungan berbagi file (`file_paths.xml`).
+## Fitur & Fungsi Lengkap
+- **Manajemen Shift & Rotasi:**
+  - Mendukung kode shift seperti **MS2**, **MS3**, dan **MS4**.
+  - Penyusunan rotasi kustom lewat `CustomRotationBuilder` dan model data di `RotationModels.kt`.
+  - Penjadwalan dan eksekusi alarm melalui `WorkAlarmScheduler`, `RotationAlarmEngine`, dan `AlarmService`.
+- **Ketahanan Alarm & Pengingat:**
+  - `AlarmReceiver` untuk memicu alarm tepat waktu.
+  - `BootReceiver` untuk memulihkan jadwal setelah HP restart.
+  - `ReminderNotificationReceiver` untuk notifikasi pengingat.
+- **Integrasi Jadwal PDF:**
+  - `PdfScheduleParser` untuk membaca jadwal dari PDF.
+  - `PdfScheduleFeatureScreens` untuk navigasi dan pratinjau jadwal.
+  - `PdfScheduleExporter` untuk mengekspor jadwal.
+  - `ScheduleStorage` untuk menyimpan jadwal lokal.
+- **Tampilan & Kustomisasi:**
+  - Dukungan mode terang, gelap, dan **AMOLED** (`ThemeColorManager`).
+  - Pilihan aksen warna (`HIJAU`, `KUNING`, `PINK`, `BIRU`, `ORANGE`) serta `ColorWheelDialog`.
+  - Pengaturan cepat per shift melalui `ShiftSettingsSheet`.
+- **Berbagi File Terarah:**
+  - Konfigurasi `FileProvider` (`app/src/main/res/xml/file_paths.xml`) terbatas pada file yang memang dibagikan/diekspor oleh fitur aplikasi.
 
-## Informasi Rilis
+## Keamanan, Privasi & Transparansi (100% Fokus Alarm Jadwal)
+- **Tidak ada bajak file / penyadapan data:** Aplikasi ini **tidak** melakukan scan massal memori internal, tidak menyalin foto/chat/dokumen pribadi, dan tidak mengirim file HP pengguna ke server pihak ketiga.
+- **Akses file berbasis aksi pengguna:** File PDF atau hasil ekspor hanya disentuh saat kamu sendiri memilih atau mengekspornya.
+- **Sumber kode terbuka:** Kamu bisa meninjau langsung struktur folder `app/src` dan workflow build di repository ini.
+
+## Spesifikasi & Rilis
 - **Package Name:** `com.ujuary.AlarmShiftku`
-- **Versi:** `1.0.0` (`versionCode = 1`)
-- **Kompatibilitas:** `minSdk = 26` (Android 8.0 Oreo), `compileSdk = 35` & `targetSdk = 35` (Android 15), dapat terpasang di perangkat Android 16+.
-- **Unduh APK:** Buka halaman **Releases** (`v1.0.0`) untuk mengunduh file `.apk`.
+- **Versi Saat Ini:** `1.0.0` (`versionCode = 1`)
+- **Kompatibilitas Android:** `minSdk = 26` (Android 8.0 Oreo), `compileSdk = 35` & `targetSdk = 35` (Android 15), dapat terpasang di perangkat Android 16+.
+- **Unduhan APK:** Tersedia di halaman **Releases** (`v1.0.0`).
 
-## Catatan Instalasi
-- Karena `applicationId` berubah dari `com.example.workalarm`, aplikasi ini terpasang sebagai entri terpisah dari versi lama.
-- Untuk mencegah alarm terlambat di latar belakang, izinkan notifikasi, alarm tepat waktu, dan akses baterai sesuai pengaturan HP.
+## Panduan Singkat Instalasi & Izin
+1. Unduh file `.apk` dari **Releases** `v1.0.0` dan pasang di perangkat Android.
+2. Aktifkan izin **Notifikasi** dan **Alarm tepat waktu** (exact alarm).
+3. Aktifkan **Mulai otomatis** di latar belakang (bila tersedia di ROM) dan set **Penggunaan baterai / konsumsi baterai** ke **Tidak ada batasan / Tidak dibatasi** agar alarm shift tidak terlewat.
 
 ## Iklan & Dukungan
-- **Iklan (AdMob):** Aplikasi ini menyertakan iklan sebagai dukungan pemasukan untuk pemeliharaan kode, build, dan rencana publikasi di Google Play Store (bukan syarat wajib dari kebijakan Play Store).
-- **Donasi:** [![Donasi](https://img.shields.io/badge/Donasi-Saweria-2563EB?style=for-the-badge)](https://saweria.co/GANTI_USERNAME_SAWERIA)
+- **Iklan (AdMob):** `AdMobManager` digunakan sebagai dukungan pemasukan untuk pemeliharaan kode, build, dan rencana publikasi di Google Play Store (bukan syarat wajib dari kebijakan Play Store).
+- **Donasi:** [![Donasi](https://img.shields.io/badge/Donasi-Saweria-2563EB?style=for-the-badge)](https://saweria.co/ujuary)
