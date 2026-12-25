@@ -4,7 +4,7 @@
 
 ## Fitur & Fungsi Lengkap
 - **Manajemen Shift & Rotasi:**
-  - Mendukung kode shift seperti **MS2**, **MS3**, dan **MS4**.
+  - Mendukung label/kode shift bebas sesuai tempat kerja masing-masing (contoh: `MS2`, `MS3`, `MS4` — artinya tidak terikat pada satu format perusahaan tertentu).
   - Penyusunan rotasi kustom lewat `CustomRotationBuilder` dan model data di `RotationModels.kt`.
   - Penjadwalan dan eksekusi alarm melalui `WorkAlarmScheduler`, `RotationAlarmEngine`, dan `AlarmService`.
 - **Ketahanan Alarm & Pengingat:**
