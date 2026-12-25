@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.workalarm"
+    namespace = "com.ujuary.AlarmShiftku"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.workalarm"
+        applicationId = "com.ujuary.AlarmShiftku"
         minSdk = 26
         targetSdk = 35
         versionCode = 4
